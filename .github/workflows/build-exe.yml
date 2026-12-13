@@ -1,0 +1,45 @@
+{
+"name": "Build JARVIS Windows EXE",
+"on": {
+"push": {
+"branches": ["main", "master"]
+},
+"workflow_dispatch": {}
+},
+"jobs": {
+"build-exe": {
+"runs-on": "windows-latest",
+"steps": [
+{
+"name": "Checkout",
+"uses": "actions/checkout@v4"
+},
+{
+"name": "Setup Node",
+"uses": "actions/setup-node@v4",
+"with": {
+"node-version": "22"
+}
+},
+{
+"name": "Prepare Electron Files",
+"shell": "bash",
+"run": "if [ ! -f index.html ] && [ -f jarvis_os.html ]; then cp jarvis_os.html index.html; fi && node -e 'const fs=require("fs");const pkg={name:"jarvis-os",version:"6.1.0",main:"main.js",build:{appId:"com.jarvisos.neon",productName:"JARVIS-OS",win:{target:"portable",signAndEditExecutable:false}}};fs.writeFileSync("package.json",JSON.stringify(pkg,null,2));const mainJs=const {app,BrowserWindow,session}=require(\"electron\");app.whenReady().then(()=>{session.defaultSession.setPermissionRequestHandler((w,p,cb)=>cb(true));const win=new BrowserWindow({width:1280,height:800,autoHideMenuBar:true,backgroundColor:\"#02050d\",webPreferences:{nodeIntegration:false,contextIsolation:true}});win.loadFile(\"index.html\");});app.on(\"window-all-closed\",()=>{if(process.platform!==\"darwin\")app.quit();});;fs.writeFileSync("main.js",mainJs);'"
+},
+{
+"name": "Install and Build Windows EXE",
+"shell": "bash",
+"run": "npm install --save-dev electron electron-builder && npx electron-builder --win portable"
+},
+{
+"name": "Upload EXE ZIP",
+"uses": "actions/upload-artifact@v4",
+"with": {
+"name": "JARVIS-OS-WINDOWS-EXE",
+"path": "dist/*.exe"
+}
+}
+]
+}
+}
+}
