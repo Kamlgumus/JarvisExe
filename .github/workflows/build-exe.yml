@@ -24,7 +24,7 @@
 {
 "name": "Prepare Electron Files",
 "shell": "bash",
-"run": "node -e 'const fs=require(fs);if(!fs.existsSync(index.html)&&fs.existsSync(jarvis_os.html))fs.copyFileSync(jarvis_os.html,index.html);fs.writeFileSync(package.json,JSON.stringify({name:jarvis-os,version:6.1.0,main:main.js,build:{appId:com.jarvisos.neon,productName:JARVIS-OS,win:{target:portable,signAndEditExecutable:false}}},null,2));const q=String.fromCharCode(39);const mainJs=[const {app,BrowserWindow,session}=require(${q}electron${q});,app.whenReady().then(()=>{,session.defaultSession.setPermissionRequestHandler((w,p,cb)=>cb(true));,const win=new BrowserWindow({width:1280,height:800,autoHideMenuBar:true,backgroundColor:${q}#02050d${q},webPreferences:{nodeIntegration:false,contextIsolation:true}});,win.loadFile(${q}index.html${q});,});,app.on(${q}window-all-closed${q},()=>{if(process.platform!==${q}darwin${q})app.quit();});].join(String.fromCharCode(10));fs.writeFileSync(main.js,mainJs);'"
+"run": "test -f index.html || cp jarvis_os.html index.html; npm init -y && npm pkg set name=jarvis-os version=6.1.0 main=main.js build.appId=com.jarvisos.neon build.productName=JARVIS-OS build.win.target=portable && npm pkg set build.win.signAndEditExecutable=false --json && node -e 'require(process.argv[1]).writeFileSync(process.argv[2],process.argv[3].split(process.argv[4]).join(String.fromCharCode(39)))' fs main.js 'const {app,BrowserWindow,session}=require(@electron@);app.whenReady().then(()=>{session.defaultSession.setPermissionRequestHandler((w,p,cb)=>cb(true));const w=new BrowserWindow({width:1280,height:800,autoHideMenuBar:true,backgroundColor:@#02050d@});w.loadFile(@index.html@);});app.on(@window-all-closed@,()=>app.quit());' @"
 },
 {
 "name": "Install and Build Windows EXE",
